@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Recruitment System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>HR Recruitment Dashboard</h1>
+
+    <div class="card">
+        <h2>Add Applicant</h2>
+
+        <form id="form">
+            <input type="text" id="name" placeholder="Enter Name" required>
+            <input type="email" id="email" placeholder="Enter Email" required>
+
+            <select id="stage">
+                <option value="1">Applied</option>
+                <option value="2">Screening</option>
+                <option value="3">Interview</option>
+            </select>
+
+            <button type="submit">Add Applicant</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Applicant List</h2>
+
+        <table id="table">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Stage</th>
+            </tr>
+        </table>
+    </div>
+
+</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const stage = document.getElementById("stage").value;
+
+    await fetch("http://localhost:3000/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, stage })
+    });
+
+    loadData();
+});
+
+async function loadData() {
+    const res = await fetch("http://localhost:3000/data");
+    const data = await res.json();
+
+    let table = document.getElementById("table");
+    table.innerHTML = `
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Stage</th>
+        </tr>
+    `;
+
+    data.forEach(d => {
+        table.innerHTML += `
+        <tr>
+            <td>${d.name}</td>
+            <td>${d.email}</td>
+            <td><span class="badge">${d.stage_name}</span></td>
+        </tr>`;
+    });
+}
+
+loadData();
+</script>
+
+</body>
+</html>
